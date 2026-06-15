@@ -30,6 +30,7 @@ export interface PageRankGraphSettings {
 	centerStrength: number;
 	collideRadius: number;
 	animationAlpha: number;
+	// isolatedStrength: number;
 }
 
 // ─── Defaults ─────────────────────────────────────────────────────────────────
@@ -56,6 +57,7 @@ export const DEFAULT_SETTINGS: PageRankGraphSettings = {
 	centerStrength: 0.05,
 	collideRadius: 6,
 	animationAlpha: 0.3,
+	// isolatedStrength: 0.02
 };
 
 // ─── Settings Tab ─────────────────────────────────────────────────────────────

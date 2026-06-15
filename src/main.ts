@@ -264,19 +264,19 @@ class PageRankGraphView extends ItemView {
 			};
 		};
 
-		addSlider("Repulsão", "chargeStrength", -1500, 10, 10);
-		addSlider("Atração link", "linkStrength", 0.01, 1, 0.01);
+		addSlider("Repulsão", "chargeStrength", -1500, -10, 10);
+		addSlider("Atração com link", "linkStrength", 0.01, 1, 0.01);
+		//addSlider("Atração sem link", "isolatedStrength", 0, 0.2, 0.005);
 		addSlider("Dist. link (px)", "linkDistance", 20, 400, 5);
 		addSlider("Centrípeta", "centerStrength", 0.01, 1, 0.01);
 		addSlider("Colisão r (px)", "collideRadius", 0, 80, 1);
 		addSlider("Alpha restart", "animationAlpha", 0.05, 1, 0.05);
 
 		// Recalculate button
-		const btn = body.createEl("button", { text: "↻ Recalcular PageRank" });
+		const btn = body.createEl("button", { text: "↻ Recalcular" });
 		btn.style.cssText = `
 			margin-top:8px;width:100%;padding:5px;
 			background:#2a2a4a;color:#ccc;
-			border:1px solid #555;border-radius:4px;
 			cursor:pointer;font-size:11px;
 		`;
 		btn.onclick = () => this.render();
@@ -508,30 +508,29 @@ class PageRankGraphView extends ItemView {
 		const d3 = this.d3;
 		const s = this.plugin.settings;
 
+		// Atualiza as forças que podem ser recriadas sem perda de estado
 		this.simulation
 			.force("charge", d3.forceManyBody().strength(s.chargeStrength))
 			.force(
-				"link",
-				d3
-					.forceLink()
-					.strength(s.linkStrength)
-					.distance(s.linkDistance)
-			)
-			.force(
 				"center",
-				d3
-					.forceCenter(
-						this.svgEl.clientWidth / 2,
-						this.svgEl.clientHeight / 2
-					)
-					.strength(s.centerStrength)
-			)
-			.force(
-				"collide",
-				d3.forceCollide().radius(s.collideRadius)
-			)
-			.alpha(s.animationAlpha)
-			.restart();
+				d3.forceCenter(
+					this.svgEl.clientWidth / 2,
+					this.svgEl.clientHeight / 2
+				).strength(s.centerStrength)
+			);
+
+		// Atualiza forças existentes sem recriar (preserva edges/radii)
+		const existingLink = this.simulation.force("link");
+		if (existingLink) {
+			existingLink.strength(s.linkStrength).distance(s.linkDistance);
+		}
+
+		const existingCollide = this.simulation.force("collide");
+		if (existingCollide) {
+			existingCollide.radius((d: GraphNode) => d.radius + s.collideRadius);
+		}
+
+		this.simulation.alpha(s.animationAlpha).restart();
 	}
 
 	private onResize(): void {
